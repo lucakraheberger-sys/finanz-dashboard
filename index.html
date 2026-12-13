@@ -7,40 +7,51 @@
 <style>
 :root{--bg:#000;--card:#1c1c1e;--line:rgba(255,255,255,.09);--tx:#f5f5f7;--mut:#98989f;--up:#30d158;--dn:#ff453a;--blue:#0a84ff}
 *{box-sizing:border-box;margin:0}
-body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;padding-bottom:60px}
+body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;padding-bottom:64px}
 aside{width:260px;flex-shrink:0;padding:30px 16px;background:rgba(28,28,30,.55);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
-#btn{width:100%;padding:11px;border:0;border-radius:980px;background:var(--blue);color:#05101c;font:600 15px inherit;cursor:pointer}
+#btn{width:100%;padding:12px;border:0;border-radius:980px;background:var(--blue);color:#fff;font:600 15px inherit;cursor:pointer}
 #btn:disabled{opacity:.5}
 #stand{color:var(--mut);font-size:13px;margin:8px 2px 28px}
-nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid var(--c);color:var(--mut);padding:12px 14px;margin-bottom:8px;border-radius:4px 12px 12px 4px;transition:background .2s,color .2s;font:500 15px inherit;cursor:pointer}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid var(--c);color:var(--mut);padding:13px 14px;margin-bottom:8px;border-radius:4px 12px 12px 4px;transition:background .2s,color .2s;font:500 15px inherit;cursor:pointer}
 nav button.on,nav button:hover{background:rgba(255,255,255,.1);color:var(--tx)}
-main{flex:1;padding:40px 48px;max-width:1100px}
+main{flex:1;padding:44px 52px;max-width:1300px;min-width:0}
 .page{display:none}.page.show{display:block}
-h1{font-size:40px;font-weight:700;letter-spacing:-.03em}
-.sub{color:var(--mut);margin:6px 0 36px;font-size:17px}
-h2{font-size:19px;font-weight:600;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-bottom:28px}
-.card{background:var(--card);border-radius:22px;padding:28px;box-shadow:0 0 0 1px var(--line)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+h1{font-size:42px;font-weight:700;letter-spacing:-.03em}
+.sub{color:var(--mut);margin:6px 0 40px;font-size:18px}
+h2{font-size:21px;font-weight:600;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:32px;margin-bottom:32px}
+.w2{grid-column:1/-1}
+.card{background:var(--card);border-radius:24px;padding:34px;box-shadow:0 0 0 1px var(--line);margin-bottom:32px}
+.grid .card{margin:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
-.row img{width:26px;height:26px;border-radius:50%;margin-right:10px;vertical-align:middle}
+.k{cursor:pointer}.k:hover{background:rgba(255,255,255,.04)}
+.row img{width:28px;height:28px;border-radius:50%;margin-right:10px;vertical-align:middle}
 .up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}
 .na{color:var(--mut);font-style:italic}
-.big{font-size:40px;font-weight:700;letter-spacing:-.02em}
+.big{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .note{color:var(--blue);font-size:14px;margin-top:4px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-.btns button{background:#2c2c2e;color:var(--tx);border:0;padding:9px 16px;border-radius:980px;cursor:pointer;font:14px inherit}
-.btns button:hover{background:var(--blue)}
-#ans{color:var(--mut);min-height:48px}
-footer{position:fixed;left:0;right:0;bottom:0;height:52px;background:rgba(28,28,30,.7);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden;z-index:9}
+p+p{margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btns button,#mx{background:#2c2c2e;color:var(--tx);border:0;padding:9px 16px;border-radius:980px;cursor:pointer;font:14px inherit}
+.btns button:hover,#mx:hover{background:var(--blue)}
+#ans{color:var(--mut);min-height:60px}
+.lg{display:grid;gap:8px;margin-top:14px;font-size:14px;color:var(--mut)}
+.lg b{color:var(--tx)}
+#md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:30;align-items:center;justify-content:center;padding:20px}
+#md.show{display:flex}
+.mc{background:var(--card);border-radius:24px;padding:28px;width:min(1000px,100%)}
+footer{position:fixed;left:0;right:0;bottom:0;height:56px;background:rgba(28,28,30,.75);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden;z-index:9}
 footer>span{padding:0 18px;color:var(--mut);white-space:nowrap;z-index:2}
-#tw{display:flex;white-space:nowrap;animation:run 60s linear infinite}
-.tk{margin-right:44px}
+#tw{display:flex;white-space:nowrap;animation:run 90s linear infinite}
+#tw:hover{animation-play-state:paused}
+.tk{margin-right:44px;cursor:pointer}
 .tk img{width:20px;height:20px;border-radius:50%;vertical-align:middle;margin-right:6px}
 @keyframes run{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#tw{animation:none}}
-@media(max-width:820px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:18px}nav{display:flex;overflow-x:auto;gap:8px}nav button{width:auto;white-space:nowrap}main{padding:24px 18px}}
+@media(max-width:900px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:18px}nav{display:flex;overflow-x:auto;gap:8px}nav button{width:auto;white-space:nowrap}main{padding:24px 16px}.grid{grid-template-columns:1fr}h1{font-size:32px}.big{font-size:40px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 <aside>
@@ -60,54 +71,103 @@ footer>span{padding:0 18px;color:var(--mut);white-space:nowrap;z-index:2}
   <h1>Hallo Luca</h1>
   <p class="sub" id="quote"></p>
   <div class="grid">
-   <div class="card"><h2>Wichtige Kurse</h2><div id="kurse"></div></div>
+   <div class="card w2"><h2>Wichtige Kurse (zum Chart antippen)</h2><div id="kurse"></div>
+    <div class="row"><span>DAX, S&amp;P 500 und ETFs</span><span class="na">Datenquelle nicht verfügbar</span></div></div>
    <div class="card"><h2>Marktstimmung</h2><div id="mood"></div></div>
-   <div class="card"><h2>Angst und Gier (Fear &amp; Greed)</h2><div id="fg"></div></div>
-  </div>
-  <div class="grid">
-   <div class="card"><h2>Krypto-News allgemein</h2><p class="na">Datenquelle nicht verfügbar</p><p class="mut" style="font-size:14px;margin-top:8px">Kommt mit dem täglichen Update über GitHub.</p></div>
+   <div class="card"><h2>Kaufen oder warten? Altcoins</h2><div id="kauf"></div></div>
+   <div class="card w2"><h2>Angst und Gier (Fear &amp; Greed)</h2><div id="fg"></div></div>
+   <div class="card w2"><h2>Bitcoin-Dominanz</h2><div id="dom"></div>
+    <div class="btns" id="db"><button data-k="0">Was ist das?</button><button data-k="1">Warum ist es wichtig?</button><button data-k="2">Was heißt es gerade?</button><button data-k="3">Welche Coins betrifft es?</button><button data-k="4">Wie nutze ich es?</button></div>
+    <p id="ans"></p></div>
+   <div class="card"><h2>Krypto-News allgemein</h2><p class="na">Datenquelle nicht verfügbar</p></div>
    <div class="card"><h2>Börsen: Öffnungszeiten</h2><div id="hrs"></div></div>
   </div>
-  <div class="card"><h2>Bitcoin-Dominanz</h2><div id="dom"></div>
-   <div class="btns" id="db">
-    <button data-k="0">Was ist das?</button><button data-k="1">Warum ist es wichtig?</button><button data-k="2">Was heißt es gerade?</button><button data-k="3">Welche Coins betrifft es?</button>
-   </div><p id="ans">Tippe auf eine Frage.</p></div>
  </section>
- <section class="page" id="p1"><h1>Krypto (Portfolio)</h1><p class="sub">Bitcoin, Solana, XRP und Ethereum. Kommt als Nächstes.</p></section>
- <section class="page" id="p2"><h1>Krypto (Small Coins)</h1><p class="sub">Chainlink, Avalanche und täglich wechselnde Coins. Kommt als Nächstes.</p></section>
- <section class="page" id="p3"><h1>Tweets</h1><p class="sub">Kommt als Nächstes.</p></section>
- <section class="page" id="p4"><h1>Ereignisse</h1><p class="sub">Kommt als Nächstes.</p></section>
- <section class="page" id="p5"><h1>Rohstoffe und Währungen</h1><p class="sub">Gold, Öl und Euro gegen Dollar. Kommt als Nächstes.</p></section>
+ <section class="page" id="p1"><h1>Krypto (Portfolio)</h1><p class="sub">Bitcoin, Solana, XRP und Ethereum in Euro.</p>
+  <div class="card"><div id="pf"></div></div>
+  <div class="card"><h2>Kerzenchart</h2><div id="pc"></div></div>
+  <div class="card"><h2>News zu deinen Coins</h2><p class="na">Datenquelle nicht verfügbar</p></div></section>
+ <section class="page" id="p2"><h1>Krypto (Small Coins)</h1><p class="sub">Chainlink, Avalanche und täglich wechselnde Coins mit Mindest-Handelsvolumen. Kleine Coins schwanken stark: höheres Risiko.</p>
+  <div class="card"><div id="sm"></div></div></section>
+ <section class="page" id="p3"><h1>Tweets</h1><p class="sub">Posts von Trump, Elon Musk und wichtigen Firmen.</p>
+  <div class="card"><p class="na">Datenquelle nicht verfügbar</p><p class="mut">Für X gibt es keinen kostenlosen Zugang. Diese Seite braucht eine eigene Quelle.</p></div></section>
+ <section class="page" id="p4"><h1>Ereignisse</h1><p class="sub">Wiederkehrende Termine und was sie typischerweise für Kurse bedeuten. Einschätzungen, keine Vorhersagen.</p>
+  <div class="card"><div class="row" style="display:block"><b>US-Zinsentscheid (Fed)</b><p><span class="up">Senkung oder Senkungssignal:</span> mehr Liquidität, Krypto läuft oft besser.</p><p><span class="dn">Zinsen bleiben hoch oder steigen:</span> Druck auf Bitcoin und vor allem Altcoins.</p></div>
+  <div class="row" style="display:block"><b>US-Inflationsdaten</b><p><span class="up">Niedriger als erwartet:</span> Rückenwind für Risikoanlagen.</p><p><span class="dn">Höher als erwartet:</span> Zinssenkungen rücken weg, Kurse geraten oft unter Druck.</p></div>
+  <div class="row" style="display:block"><b>EZB-Zinsentscheid</b><p><span class="up">Zinsen sinken:</span> der Euro wird tendenziell schwächer, Krypto in Euro steigt dann leichter.</p><p><span class="dn">Zinsen steigen:</span> Euro stärker, Krypto in Euro kann dadurch gebremst werden.</p></div>
+  <div class="row" style="display:block"><b>Regulierung und ETF-Entscheidungen</b><p><span class="up">Zulassung:</span> meist positiv, besonders für den betroffenen Coin.</p><p><span class="dn">Ablehnung oder Verbot:</span> kurzfristig negativ.</p></div>
+  <div class="row" style="display:block"><b>Politische Meetings und Aussagen</b><p><span class="up">Krypto-freundlich:</span> Kurse steigen oft sofort.</p><p><span class="dn">Zölle oder Handelsstreit:</span> Risiko-Aus, Krypto fällt oft mit den Aktien.</p></div>
+  <p class="mut" style="margin-top:18px">Konkrete Termine siehe offizielle Kalender von Fed und EZB. Diese sind hier noch nicht angebunden.</p></div></section>
+ <section class="page" id="p5"><h1>Rohstoffe und Währungen</h1><p class="sub">Euro gegen Dollar und Gold. Öl und weitere Rohstoffe haben noch keine Quelle.</p>
+  <div class="card"><div id="rk"></div></div>
+  <div class="card"><div id="rc"></div></div></section>
 </main>
+<div id="md"><div class="mc"><div class="row" style="border:0"><h2 id="mt" style="margin:0"></h2><button id="mx">Schließen</button></div><div id="mb"></div></div></div>
 <footer><span>Letzte 24 Stunden:</span><div id="tw"></div></footer>
 <script>
-const $=i=>document.getElementById(i),CG='https://api.coingecko.com/api/v3';
+const $=i=>document.getElementById(i),CG='https://api.coingecko.com/api/v3',BN='https://api.binance.com/api/v3';
 const NA='<span class="na">Datenquelle nicht verfügbar</span>';
-const pct=v=>`<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2).replace('.',',')} %</b>`;
+const f1=(v,d=2)=>v.toFixed(d).replace('.',',');
+const pct=v=>`<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${f1(v)} %</b>`;
 const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:v<10?4:2});
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+const ch=x=>x.price_change_percentage_24h??0,wk=x=>x.price_change_percentage_7d_in_currency??0;
+const ST=new Set(['usdt','usdc','usde','dai','usds','fdusd','tusd','usd1','pyusd','usdd','usdg']);
+const sen=x=>ch(x)>2&&wk(x)>0?['bullisch','up']:ch(x)<-2&&wk(x)<0?['bärisch','dn']:['neutral','mut'];
+const sig=x=>wk(x)>15?'Abwarten: stark gelaufen, Rücksetzer möglich.':wk(x)<-8&&ch(x)<0?'Abwarten: Abwärtstrend noch intakt.':wk(x)>-3?'Nachkaufen möglich: Trend stabil.':'Abwarten: Trend schwach.';
+const crow=(x,s)=>{const m=sen(x);return `<div class="row k" data-s="${x.symbol.toUpperCase()}EUR" data-n="${x.name}"><span><img src="${x.image}" alt="">${x.name}</span><span>${eur(x.current_price)} ${pct(ch(x))} <small class="${m[1]}">${m[0]}</small></span></div>${s?`<div class="note" style="margin:-6px 0 8px 38px">${sig(x)}</div>`:''}`};
 const Q=['Geduld ist die beste Rendite.','Wer den Plan kennt, bleibt bei roten Kerzen ruhig.','Kurse schwanken, deine Strategie nicht.','Heute zählt der nächste kluge Schritt, nicht der letzte Kurs.','Ruhe im Chart beginnt mit Ruhe im Kopf.','Gute Entscheidungen brauchen gute Daten.','Langfristig schlägt Disziplin das Bauchgefühl.'];
 $('quote').textContent=Q[Math.floor(Date.now()/864e5)%Q.length];
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.page').forEach(e=>e.classList.remove('on','show'));b.classList.add('on');$('p'+b.dataset.p).classList.add('show')});
+const TF=[['1m','1 Min'],['15m','15 Min'],['1h','Stunde'],['4h','4 Std'],['1d','Tag'],['1w','Woche']];
+function chart(box,sym){
+ box.innerHTML=`<div class="btns">${TF.map(t=>`<button data-i="${t[0]}">${t[1]}</button>`).join('')}</div><div class="cv"></div><p class="na"></p>`;
+ const cv=box.querySelector('.cv'),msg=box.querySelector('.na'),g='#2c2c2e';
+ const c=LightweightCharts.createChart(cv,{height:400,layout:{background:{color:'#1c1c1e'},textColor:'#98989f'},grid:{vertLines:{color:g},horzLines:{color:g}},timeScale:{timeVisible:true,borderColor:g},rightPriceScale:{borderColor:g}});
+ const s=c.addCandlestickSeries({upColor:'#30d158',downColor:'#ff453a',borderVisible:false,wickUpColor:'#30d158',wickDownColor:'#ff453a'});
+ async function go(i){msg.textContent='';try{const d=await J(`${BN}/klines?symbol=${sym}&interval=${i}&limit=300`);s.setData(d.map(k=>({time:k[0]/1e3,open:+k[1],high:+k[2],low:+k[3],close:+k[4]})));c.timeScale().fitContent()}catch{s.setData([]);msg.textContent='Chart nicht verfügbar: Datenquelle nicht verfügbar'}}
+ box.querySelector('.btns').onclick=e=>{if(e.target.dataset.i)go(e.target.dataset.i)};
+ go('1h');new ResizeObserver(()=>c.applyOptions({width:cv.clientWidth})).observe(cv);
+}
+function tabs(el,items){el.innerHTML=`<div class="btns" id="${el.id}t">${items.map(t=>`<button data-s="${t[0]}">${t[1]}</button>`).join('')}</div><div id="${el.id}b"></div>`;
+ const b=$(el.id+'b');$(el.id+'t').onclick=e=>{if(e.target.dataset.s){e.stopPropagation();chart(b,e.target.dataset.s)}};chart(b,items[0][0])}
+document.addEventListener('click',e=>{if(e.target.closest('.btns'))return;const k=e.target.closest('[data-s]');if(k){$('mt').textContent=k.dataset.n;$('md').classList.add('show');chart($('mb'),k.dataset.s)}});
+$('mx').onclick=()=>{$('md').classList.remove('show');$('mb').innerHTML=''};
+const INIT={1:()=>tabs($('pc'),[['BTCEUR','Bitcoin'],['ETHEUR','Ethereum'],['SOLEUR','Solana'],['XRPEUR','XRP']]),
+ 5:async()=>{tabs($('rc'),[['EURUSDT','Euro gegen Dollar'],['PAXGUSDT','Gold (PAXG, in USD)']]);
+  try{const[e,p]=await Promise.all([J(BN+'/ticker/price?symbol=EURUSDT'),J(BN+'/ticker/price?symbol=PAXGUSDT')]),r=+e.price;
+   $('rk').innerHTML=`<div class="row"><span>1 Euro in US-Dollar</span><b>${f1(r,4)} $</b></div><div class="row"><span>1 US-Dollar in Euro</span><b>${f1(1/r,4)} €</b></div><div class="row"><span>Gold, 1 Unze (über PAXG)</span><b>${eur(+p.price/r)}</b></div><div class="row"><span>Öl und weitere Rohstoffe</span>${NA}</div>`}catch{$('rk').innerHTML=NA}}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.page').forEach(e=>e.classList.remove('on','show'));b.classList.add('on');$('p'+b.dataset.p).classList.add('show');const f=INIT[b.dataset.p];if(f){f();delete INIT[b.dataset.p]}});
 const H=[{n:'Frankfurt (Xetra)',tz:'Europe/Berlin',o:540,c:1050,t:'Europa startet: oft mehr Bewegung bei DAX und Euro.'},{n:'London',tz:'Europe/London',o:480,c:990,t:'Viel Handelsvolumen, Kurse kommen oft in Schwung.'},{n:'New York',tz:'America/New_York',o:570,c:960,t:'Wall Street öffnet: Krypto schwankt dann oft stärker.'},{n:'Tokio',tz:'Asia/Tokyo',o:540,c:900,t:'Asien startet: ruhiger, gibt oft die Richtung für den Morgen vor.'}];
 function hours(){$('hrs').innerHTML=H.map(h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:h.tz,weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{});const m=(+p.hour%24)*60+ +p.minute,open=!['Sat','Sun'].includes(p.weekday)&&m>=h.o&&m<h.c;return `<div class="row" style="display:block"><div class="row" style="border:0;padding:0"><b>${h.n}</b><span class="${open?'up':'mut'}">${open?'geöffnet':'geschlossen'}</span></div><div class="note">${h.t}</div></div>`}).join('')}
 let dom=null;
-const A=[ 'Die Bitcoin-Dominanz zeigt, wie viel Prozent des gesamten Krypto-Marktwerts auf Bitcoin entfallen.','Sie zeigt, wohin das Geld fließt: in den sicheren Platzhirsch Bitcoin oder in riskantere Altcoins.',()=>dom==null?'Wert gerade nicht verfügbar.':dom>55?'Bitcoin ist dominant. Altcoins haben es meist schwerer.':dom<45?'Altcoins gewinnen Anteile, die Risikobereitschaft ist hoch.':'Ausgewogene Lage ohne klaren Trend.','Vor allem Solana, XRP, Ethereum und die Small Coins: Fällt die Dominanz, laufen sie oft besser. Steigt sie, geraten sie oft unter Druck.'];
+const A=['Die Bitcoin-Dominanz zeigt, wie viel Prozent des gesamten Krypto-Marktwerts auf Bitcoin entfallen. Der Rest verteilt sich auf Ethereum, Solana, XRP und tausende andere Coins.','Sie zeigt, wohin das Geld fließt. Hohe Dominanz heißt: Anleger suchen Sicherheit im größten Coin. Niedrige Dominanz heißt: Sie trauen sich an riskantere Altcoins, die stärker steigen, aber auch stärker fallen.',()=>dom==null?'Wert gerade nicht verfügbar.':dom>58?`Mit ${f1(dom,1)} % ist die Dominanz hoch. Bitcoin zieht das Geld an, Altcoins hinken meist hinterher oder fallen stärker. Für Altcoins eher schwierige Phase.`:dom<48?`Mit ${f1(dom,1)} % ist die Dominanz niedrig. Geld fließt in Altcoins, sie laufen oft besser als Bitcoin. Aber Vorsicht: Überhitzung ist dann häufig.`:`Mit ${f1(dom,1)} % liegt die Dominanz im mittleren Bereich. Kein klares Signal, weder für Bitcoin noch für Altcoins.`,'Vor allem Ethereum, Solana, XRP und alle Small Coins wie Chainlink oder Avalanche. Bitcoin selbst profitiert, wenn die Dominanz steigt. Stablecoins zählen als Sicherheitsparkplatz mit.','Schau auf die Richtung, nicht nur auf die Zahl: Fällt die Dominanz über Wochen bei steigendem Gesamtmarkt, beginnt oft eine Altcoin-Phase. Steigt sie bei fallenden Kursen, flüchten Anleger zu Bitcoin. Kein Handelssignal allein, immer mit Angst-und-Gier und Trend kombinieren.'];
 $('db').onclick=e=>{const k=e.target.dataset.k;if(k!=null){const a=A[k];$('ans').textContent=typeof a==='function'?a():a}};
-const FG={'Extreme Fear':'Extreme Angst','Fear':'Angst','Neutral':'Neutral','Greed':'Gier','Extreme Greed':'Extreme Gier'};
+const FG=[[25,'Extreme Angst','Panik am Markt, viele verkaufen. Altcoins fallen meist deutlich stärker als Bitcoin. Für Langfristige oft günstige Kurse, aber der Boden ist unklar: wenn überhaupt, nur in kleinen Raten kaufen.'],[45,'Angst','Die Stimmung ist gedrückt. Altcoins sind schwächer als Bitcoin und riskanter. Eher vorsichtig bleiben und Bitcoin vor Altcoins beobachten.'],[56,'Neutral','Kein klarer Trend. Altcoins folgen meist Bitcoin. Gute Zeit zum Abwarten und Beobachten.'],[75,'Gier','Anleger sind optimistisch, Kurse laufen. Altcoins steigen oft stärker als Bitcoin, aber das Risiko für Rücksetzer wächst. Nicht hinterherlaufen.'],[101,'Extreme Gier','Euphorie. Altcoins sind oft überhitzt, nach solchen Phasen folgen häufig scharfe Korrekturen. Schlechter Zeitpunkt für Neukäufe, Gewinnmitnahmen sind üblich.']];
+const kauf=(c,fg,sh)=>{let s=0,r=[];
+ if(dom!=null){if(dom<48){s++;r.push(`Dominanz ${f1(dom,1)} %: niedrig, Geld fließt in Altcoins`)}else if(dom>58){s--;r.push(`Dominanz ${f1(dom,1)} %: hoch, Altcoins im Nachteil`)}else r.push(`Dominanz ${f1(dom,1)} %: neutral`)}
+ if(fg!=null){if(fg<30){s++;r.push(`Angst und Gier ${fg}: Angst, oft günstige Kurse, aber riskant`)}else if(fg>70){s--;r.push(`Angst und Gier ${fg}: Gier, Rücksetzer-Risiko hoch`)}else r.push(`Angst und Gier ${fg}: mittlerer Bereich`)}
+ if(sh>=.6){s++;r.push(`${Math.round(sh*100)} % der großen Coins im Plus: Trend positiv`)}else if(sh<=.4){s--;r.push(`Nur ${Math.round(sh*100)} % der großen Coins im Plus: Trend schwach`)}else r.push(`${Math.round(sh*100)} % der großen Coins im Plus: gemischt`);
+ const v=s>=2?['Eher gute Phase: schrittweise Nachkaufen möglich','up']:s<=-1?['Eher abwarten','dn']:['Neutral: abwarten oder nur kleine Raten','mut'];
+ return `<div class="big ${v[1]}" style="font-size:30px">${v[0]}</div><div class="lg">${r.map(x=>`<span>${x}</span>`).join('')}</div><p class="mut" style="font-size:14px;margin-top:14px">Quellen: CoinGecko (Marktdaten, Dominanz), alternative.me (Angst-und-Gier-Index). Regelbasiertes Signal, keine Anlageberatung und keine Vorhersage.</p>`};
 async function load(){
  $('btn').disabled=true;hours();
- const [m,f,g]=await Promise.allSettled([J(CG+'/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=12&price_change_percentage=24h'),J('https://api.alternative.me/fng/'),J(CG+'/global')]);
+ const [m,f,g]=await Promise.allSettled([J(CG+'/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=100&price_change_percentage=24h,7d'),J('https://api.alternative.me/fng/'),J(CG+'/global')]);
+ dom=g.status==='fulfilled'?g.value.data.market_cap_percentage.btc:null;
+ const fgv=f.status==='fulfilled'?+f.value.data[0].value:null;
+ $('dom').innerHTML=dom==null?NA:`<div class="big">${f1(dom,1)} %</div><p class="mut">Anteil von Bitcoin am gesamten Krypto-Markt</p>`;
+ $('ans').textContent=typeof A[2]==='function'&&dom!=null?A[0]+' Tippe auf eine Frage für mehr.':'Tippe auf eine Frage.';
+ if(fgv!=null){const e=FG.find(x=>fgv<x[0]);$('fg').innerHTML=`<div class="big">${fgv}</div><h2 style="margin:6px 0 10px">${e[1]}</h2><p>${e[2]}</p><div class="lg"><span><b>Skala:</b> 0 bis 100. Niedrig = Angst, hoch = Gier.</span><span><b>Gut oder schlecht?</b> Weder noch. Angst heißt günstigere Kurse, aber auch mehr Risiko. Gier heißt steigende Kurse, aber auch Rücksetzer-Gefahr.</span><span><b>Altcoins:</b> reagieren in beide Richtungen stärker als Bitcoin.</span></div>`}else $('fg').innerHTML=NA;
  if(m.status==='fulfilled'){
-  const c=m.value,ch=x=>x.price_change_percentage_24h??0,t=c.map(x=>`<span class="tk"><img src="${x.image}" alt="">${x.symbol.toUpperCase()} ${pct(ch(x))}</span>`).join('');
+  const c=m.value.filter(x=>!ST.has(x.symbol)),t=c.slice(0,15).map(x=>`<span class="tk" data-s="${x.symbol.toUpperCase()}EUR" data-n="${x.name}"><img src="${x.image}" alt="">${x.symbol.toUpperCase()} ${pct(ch(x))}</span>`).join('');
   $('tw').innerHTML=t+t;
-  const row=(n,x)=>x?`<div class="row"><span><img src="${x.image}" alt="">${n}</span><span>${eur(x.current_price)} ${pct(ch(x))}</span></div>`:'';
-  $('kurse').innerHTML=['bitcoin:Bitcoin','ethereum:Ethereum','solana:Solana','ripple:XRP'].map(s=>{const[i,n]=s.split(':');return row(n,c.find(x=>x.id===i))}).join('')+`<div class="row"><span>DAX</span>${NA}</div><div class="row"><span>S&amp;P 500</span>${NA}</div>`;
-  const up=c.filter(x=>ch(x)>0).length/c.length,s=up>=.6?['bullisch','up']:up<=.4?['bärisch','dn']:['neutral','mut'];
-  $('mood').innerHTML=`<div class="big ${s[1]}">${s[0]}</div><p class="mut">${Math.round(up*100)} % der 12 größten Coins stehen in 24 Stunden im Plus.</p>`;
- }else{$('tw').innerHTML=NA;$('kurse').innerHTML=NA;$('mood').innerHTML=NA}
- if(f.status==='fulfilled'){const d=f.value.data[0],v=+d.value;$('fg').innerHTML=`<div class="big">${v}</div><b>${FG[d.value_classification]||d.value_classification}</b><p class="mut" style="margin-top:8px">${v<25?'Viele haben Angst und verkaufen. Manche sehen darin Kaufchancen, andere weitere Verluste.':v<50?'Vorsicht am Markt, die Stimmung ist gedrückt.':v<75?'Optimismus am Markt, die Kurse laufen oft schon.':'Große Euphorie. Das Risiko für Rücksetzer steigt.'}</p>`}else $('fg').innerHTML=NA;
- if(g.status==='fulfilled'){dom=g.value.data.market_cap_percentage.btc;$('dom').innerHTML=`<div class="big">${dom.toFixed(1).replace('.',',')} %</div><p class="mut">Anteil von Bitcoin am gesamten Krypto-Markt</p>`}else{dom=null;$('dom').innerHTML=NA}
+  $('kurse').innerHTML=c.slice(0,10).map(x=>crow(x)).join('');
+  const t20=c.slice(0,20),u=t20.filter(x=>ch(x)>0),d=t20.filter(x=>ch(x)<=0),sh=u.length/20,s=sh>=.6?['bullisch','up']:sh<=.4?['bärisch','dn']:['neutral','mut'],nm=l=>l.map(x=>x.symbol.toUpperCase()).join(', ')||'keine';
+  $('mood').innerHTML=`<div class="big ${s[1]}">${s[0]}</div><p class="mut">${u.length} von 20 großen Coins im Plus (24 Stunden).</p><p><b class="up">Im Plus:</b> ${nm(u)}</p><p><b class="dn">Im Minus:</b> ${nm(d)}</p>`;
+  $('kauf').innerHTML=kauf(c,fgv,sh);
+  $('pf').innerHTML=['bitcoin','solana','ripple','ethereum'].map(i=>c.find(x=>x.id===i)).filter(Boolean).map(x=>crow(x,1)).join('')+'<p class="mut" style="font-size:14px;margin-top:12px">Einschätzung aus Kursverlauf (24 Std, 7 Tage), keine Anlageberatung.</p>';
+  const fx=['chainlink','avalanche-2'].map(i=>c.find(x=>x.id===i)).filter(Boolean),rot=c.slice(15).filter(x=>x.total_volume>2e7&&!fx.includes(x)).sort((a,b)=>ch(b)-ch(a)).slice(0,3);
+  $('sm').innerHTML=`<h2>Feste Coins</h2>${fx.map(x=>crow(x,1)).join('')}<h2 style="margin-top:28px">Heute wechselnd (stark im Plus, Mindestvolumen)</h2>${rot.map(x=>crow(x,1)).join('')}<p class="mut" style="font-size:14px;margin-top:12px">Auswahl nach Zahlen, keine Zukunftsprognose. Stark gelaufene Coins fallen oft schnell zurück.</p>`;
+ }else{$('tw').innerHTML=NA;['kurse','mood','pf','sm'].forEach(i=>$(i).innerHTML=NA);$('kauf').innerHTML=kauf([],fgv,.5)}
  $('stand').textContent='Zuletzt aktualisiert um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
  $('btn').disabled=false;
 }
