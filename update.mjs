@@ -1,0 +1,21 @@
+import {writeFileSync} from 'node:fs';
+const get=async u=>{const r=await fetch(u,{headers:{'User-Agent':'finanz-dashboard'}});if(!r.ok)throw new Error(u+' '+r.status);return r};
+const Q=[['^spx','S&P 500','FOREXCOM:SPXUSD'],['^ndx','NASDAQ 100','NASDAQ:NDX'],['^dax','DAX','XETR:DAX'],['^dji','Dow Jones','FOREXCOM:DJI'],['spy.us','ETF SPY (S&P 500)','AMEX:SPY'],['qqq.us','ETF QQQ (NASDAQ 100)','NASDAQ:QQQ'],['vt.us','ETF VT (Welt)','AMEX:VT'],['xauusd','Gold (USD)','TVC:GOLD'],['xagusd','Silber (USD)','TVC:SILVER'],['cl.f','Öl WTI (USD)','TVC:USOIL']];
+const S=[['aapl.us','Apple','NASDAQ:AAPL'],['msft.us','Microsoft','NASDAQ:MSFT'],['nvda.us','Nvidia','NASDAQ:NVDA'],['amzn.us','Amazon','NASDAQ:AMZN'],['googl.us','Alphabet','NASDAQ:GOOGL'],['meta.us','Meta','NASDAQ:META'],['tsla.us','Tesla','NASDAQ:TSLA'],['avgo.us','Broadcom','NASDAQ:AVGO'],['brk-b.us','Berkshire','NYSE:BRK.B'],['jpm.us','JPMorgan','NYSE:JPM'],['lly.us','Eli Lilly','NYSE:LLY'],['v.us','Visa','NYSE:V'],['wmt.us','Walmart','WMT'],['xom.us','Exxon','NYSE:XOM'],['ma.us','Mastercard','NYSE:MA']];
+async function quotes(L){const r=await get('https://stooq.com/q/l/?s='+L.map(x=>x[0]).join('+')+'&f=sd2t2ohlcv&h&e=csv'),rows=(await r.text()).trim().split('\n').slice(1).map(l=>l.split(','));
+ return L.map(x=>{const q=rows.find(a=>a[0].toLowerCase()===x[0]);if(!q)return null;const o=+q[3],c=+q[6];return isNaN(o)||isNaN(c)?null:{n:x[1],c:x[2],p:c,ch:(c/o-1)*100}}).filter(Boolean)}
+const FEEDS=[['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/'],['Cointelegraph','https://cointelegraph.com/rss'],['Decrypt','https://decrypt.co/feed']];
+async function news(){const all=[];for(const [s,u] of FEEDS){try{const x=await (await get(u)).text();for(const m of x.matchAll(/<item>([\s\S]*?)<\/item>/g)){const b=m[1],g=t=>(b.match(new RegExp('<'+t+'>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</'+t+'>'))||[])[1];const d=Date.parse(g('pubDate'));if(g('title')&&g('link'))all.push({t:g('title').trim(),u:g('link').trim(),s,d:isNaN(d)?Date.now():d})}}catch(e){console.log('Feed Fehler',s,e.message)}}return all.sort((a,b)=>b.d-a.d).slice(0,60)}
+async function bsky(){try{const j=await (await get('https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=bitcoin&limit=10&sort=latest')).json();return j.posts.map(p=>({a:'@'+p.author.handle,x:(p.record.text||'').slice(0,240)}))}catch(e){console.log('Bluesky Fehler',e.message);return[]}}
+const rsi=(c,n=14)=>{let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)};
+async function sig(s){const k=await (await get(`https://data-api.binance.vision/api/v3/klines?symbol=${s}USDT&interval=1d&limit=40`)).json(),c=k.map(x=>+x[4]),h=Math.max(...k.slice(-30).map(x=>+x[2])),lo=Math.min(...k.slice(-30).map(x=>+x[3])),p=c.at(-1),pos=(p-lo)/(h-lo),r=rsi(c),t7=(p/c.at(-8)-1)*100,rev=c.at(-1)>c.at(-2)&&c.at(-2)>c.at(-3)&&c.at(-3)<c.at(-7),f=v=>v.toFixed(0);
+ if(pos>.8||r>70)return{k:'dn',s:'Abwarten: Kurs ganz oben',r:`Nahe am 30-Tage-Hoch (${f(pos*100)} % der Spanne), RSI ${f(r)}. Auf das nächste Tief warten. Wer hält, kann Gewinne prüfen.`};
+ if(t7<-5&&!rev)return{k:'dn',s:'Abwarten: Kurs fällt noch',r:`${f(t7)} % in 7 Tagen, noch keine Umkehr der Kerzen. Warten, bis er unten dreht.`};
+ if(pos<.35&&r<45&&rev)return{k:'up',s:'Kaufen: Umkehr aus günstiger Zone',r:`Kurs im unteren Drittel der 30 Tage, RSI ${f(r)}, die Kerzen drehen nach oben.`};
+ return{k:'mut',s:'Neutral: nichts Spannendes',r:`Kein klares Signal (RSI ${f(r)}, ${f(pos*100)} % der 30-Tage-Spanne). Kaufen möglich, Warten kostet nichts.`}}
+const ok=p=>p.catch(e=>{console.log('Fehler',e.message);return[]});
+const [q,st,nw,bs]=await Promise.all([ok(quotes(Q)),ok(quotes(S)),ok(news()),bsky()]);
+const sg={};for(const s of ['BTC','ETH','SOL','XRP','LINK','AVAX','BNB','ADA','DOGE','NEAR','DOT','TRX']){try{sg[s]=await sig(s)}catch(e){console.log('Signal Fehler',s)}}
+const ppl=nw.filter(n=>/Musk|Trump|Saylor|Buterin|Vitalik|\bCZ\b|Zhao|Justin Sun|Arthur Hayes|Armstrong/i.test(n.t)).slice(0,15);
+writeFileSync('data.json',JSON.stringify({t:new Date().toISOString(),q,st,news:nw,ppl,bs,sg}));
+console.log('ok',q.length,st.length,nw.length,Object.keys(sg).length);
