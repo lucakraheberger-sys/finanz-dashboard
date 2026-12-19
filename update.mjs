@@ -1,21 +1,41 @@
 import {writeFileSync} from 'node:fs';
+const BIN='https://data-api.binance.vision/api/v3';
 const get=async u=>{const r=await fetch(u,{headers:{'User-Agent':'finanz-dashboard'}});if(!r.ok)throw new Error(u+' '+r.status);return r};
-const Q=[['^spx','S&P 500','FOREXCOM:SPXUSD'],['^ndx','NASDAQ 100','NASDAQ:NDX'],['^dax','DAX','XETR:DAX'],['^dji','Dow Jones','FOREXCOM:DJI'],['spy.us','ETF SPY (S&P 500)','AMEX:SPY'],['qqq.us','ETF QQQ (NASDAQ 100)','NASDAQ:QQQ'],['vt.us','ETF VT (Welt)','AMEX:VT'],['xauusd','Gold (USD)','TVC:GOLD'],['xagusd','Silber (USD)','TVC:SILVER'],['cl.f','Öl WTI (USD)','TVC:USOIL']];
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const pool=async(a,fn,n=8)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<a.length){const x=a[i++];try{await fn(x)}catch(e){}}}))};
+const Q=[['^spx','S&P 500','FOREXCOM:SPXUSD'],['^ndx','NASDAQ 100','NASDAQ:NDX'],['^dax','DAX','XETR:DAX'],['^dji','Dow Jones','FOREXCOM:DJI'],['spy.us','ETF SPY (S&P 500)','AMEX:SPY'],['qqq.us','ETF QQQ (NASDAQ 100)','NASDAQ:QQQ'],['vt.us','ETF VT (Welt)','AMEX:VT'],['xauusd','Gold (USD)','TVC:GOLD'],['xagusd','Silber (USD)','TVC:SILVER'],['cl.f','Öl WTI (USD)','TVC:USOIL'],['cb.f','Öl Brent (USD)','TVC:UKOIL'],['hg.f','Kupfer (USD)','COMEX:HG1!'],['ng.f','Erdgas (USD)','NYMEX:NG1!'],['eurusd','Euro in US-Dollar','FX:EURUSD']];
 const S=[['aapl.us','Apple','NASDAQ:AAPL'],['msft.us','Microsoft','NASDAQ:MSFT'],['nvda.us','Nvidia','NASDAQ:NVDA'],['amzn.us','Amazon','NASDAQ:AMZN'],['googl.us','Alphabet','NASDAQ:GOOGL'],['meta.us','Meta','NASDAQ:META'],['tsla.us','Tesla','NASDAQ:TSLA'],['avgo.us','Broadcom','NASDAQ:AVGO'],['brk-b.us','Berkshire','NYSE:BRK.B'],['jpm.us','JPMorgan','NYSE:JPM'],['lly.us','Eli Lilly','NYSE:LLY'],['v.us','Visa','NYSE:V'],['wmt.us','Walmart','WMT'],['xom.us','Exxon','NYSE:XOM'],['ma.us','Mastercard','NYSE:MA']];
-async function quotes(L){const r=await get('https://stooq.com/q/l/?s='+L.map(x=>x[0]).join('+')+'&f=sd2t2ohlcv&h&e=csv'),rows=(await r.text()).trim().split('\n').slice(1).map(l=>l.split(','));
- return L.map(x=>{const q=rows.find(a=>a[0].toLowerCase()===x[0]);if(!q)return null;const o=+q[3],c=+q[6];return isNaN(o)||isNaN(c)?null:{n:x[1],c:x[2],p:c,ch:(c/o-1)*100}}).filter(Boolean)}
-const FEEDS=[['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/'],['Cointelegraph','https://cointelegraph.com/rss'],['Decrypt','https://decrypt.co/feed']];
-async function news(){const all=[];for(const [s,u] of FEEDS){try{const x=await (await get(u)).text();for(const m of x.matchAll(/<item>([\s\S]*?)<\/item>/g)){const b=m[1],g=t=>(b.match(new RegExp('<'+t+'>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</'+t+'>'))||[])[1];const d=Date.parse(g('pubDate'));if(g('title')&&g('link'))all.push({t:g('title').trim(),u:g('link').trim(),s,d:isNaN(d)?Date.now():d})}}catch(e){console.log('Feed Fehler',s,e.message)}}return all.sort((a,b)=>b.d-a.d).slice(0,60)}
-async function bsky(){try{const j=await (await get('https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=bitcoin&limit=10&sort=latest')).json();return j.posts.map(p=>({a:'@'+p.author.handle,x:(p.record.text||'').slice(0,240)}))}catch(e){console.log('Bluesky Fehler',e.message);return[]}}
 const rsi=(c,n=14)=>{let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)};
-async function sig(s){const k=await (await get(`https://data-api.binance.vision/api/v3/klines?symbol=${s}USDT&interval=1d&limit=40`)).json(),c=k.map(x=>+x[4]),h=Math.max(...k.slice(-30).map(x=>+x[2])),lo=Math.min(...k.slice(-30).map(x=>+x[3])),p=c.at(-1),pos=(p-lo)/(h-lo),r=rsi(c),t7=(p/c.at(-8)-1)*100,rev=c.at(-1)>c.at(-2)&&c.at(-2)>c.at(-3)&&c.at(-3)<c.at(-7),f=v=>v.toFixed(0);
- if(pos>.8||r>70)return{k:'dn',s:'Abwarten: Kurs ganz oben',r:`Nahe am 30-Tage-Hoch (${f(pos*100)} % der Spanne), RSI ${f(r)}. Auf das nächste Tief warten. Wer hält, kann Gewinne prüfen.`};
- if(t7<-5&&!rev)return{k:'dn',s:'Abwarten: Kurs fällt noch',r:`${f(t7)} % in 7 Tagen, noch keine Umkehr der Kerzen. Warten, bis er unten dreht.`};
- if(pos<.35&&r<45&&rev)return{k:'up',s:'Kaufen: Umkehr aus günstiger Zone',r:`Kurs im unteren Drittel der 30 Tage, RSI ${f(r)}, die Kerzen drehen nach oben.`};
- return{k:'mut',s:'Neutral: nichts Spannendes',r:`Kein klares Signal (RSI ${f(r)}, ${f(pos*100)} % der 30-Tage-Spanne). Kaufen möglich, Warten kostet nichts.`}}
-const ok=p=>p.catch(e=>{console.log('Fehler',e.message);return[]});
-const [q,st,nw,bs]=await Promise.all([ok(quotes(Q)),ok(quotes(S)),ok(news()),bsky()]);
-const sg={};for(const s of ['BTC','ETH','SOL','XRP','LINK','AVAX','BNB','ADA','DOGE','NEAR','DOT','TRX']){try{sg[s]=await sig(s)}catch(e){console.log('Signal Fehler',s)}}
-const ppl=nw.filter(n=>/Musk|Trump|Saylor|Buterin|Vitalik|\bCZ\b|Zhao|Justin Sun|Arthur Hayes|Armstrong/i.test(n.t)).slice(0,15);
-writeFileSync('data.json',JSON.stringify({t:new Date().toISOString(),q,st,news:nw,ppl,bs,sg}));
-console.log('ok',q.length,st.length,nw.length,Object.keys(sg).length);
+function an(c,fx,seas){const n=c.length,p=c[n-1],w=c.slice(-30),h=Math.max(...w),lo=Math.min(...w),pos=(p-lo)/(h-lo||1),r=rsi(c),t7=(p/c[n-8]-1)*100,m200=n>=200?avg(c.slice(-200)):null,rev=c[n-1]>c[n-2]&&c[n-2]>c[n-3]&&c[n-3]<c[n-7],f=v=>v.toFixed(0),m=v=>fx?(v/fx).toLocaleString('de-DE',{maximumFractionDigits:v/fx<10?3:0})+' €':v.toLocaleString('de-DE',{maximumFractionDigits:2});
+ let k,s,t;
+ if(pos>.8||r>70){k='dn';s='Abwarten: Kurs ganz oben';t=`Der Kurs liegt nahe am 30-Tage-Hoch (${f(pos*100)} % der Spanne, RSI ${f(r)}). Wer jetzt kauft, kauft teuer. Besser auf einen Rücksetzer Richtung ${m(lo+(h-lo)*.5)} warten. Wer hält, kann Gewinne mitnehmen.`}
+ else if(t7<-5&&!rev){k='dn';s='Abwarten: Kurs fällt noch';t=`${f(t7)} % in 7 Tagen und noch keine Umkehr der Kerzen. Möglich ist ein weiterer Rückgang bis ca. ${m(lo)} (30-Tage-Tief, ${f((lo/p-1)*100)} %). Erst kaufen, wenn der Kurs dort dreht.`}
+ else if(pos<.35&&r<45&&rev){k='up';s='Kaufen: Umkehr aus günstiger Zone';t=`Der Kurs liegt im unteren Drittel der 30 Tage (RSI ${f(r)}) und die Kerzen drehen nach oben. Günstiger Einstieg. Ziel nach oben: ${m(h)} (30-Tage-Hoch), Risiko: Rückfall unter ${m(lo)}.`}
+ else{k='mut';s='Neutral: nichts Spannendes';t=`Kein klares Signal (RSI ${f(r)}, ${f(pos*100)} % der 30-Tage-Spanne). Kaufen ist möglich, Warten kostet nichts. Günstig wird es nahe ${m(lo)}, teuer nahe ${m(h)}.`}
+ if(m200)t+=` Der Kurs liegt ${p>m200?'über':'unter'} dem 200-Tage-Schnitt (${m(m200)}): ${p>m200?'langfristig intakter Aufwärtstrend.':'langfristig eher schwache Phase.'}`;
+ if(seas!=null)t+=` Saisonal: im ${MON[new Date().getMonth()]} lief der Coin in den Vorjahren im Schnitt ${seas>=0?'+':''}${seas.toFixed(1).replace('.',',')} %.`;
+ return{k,s,r:t}}
+async function seas(s){const k=await (await get(`${BIN}/klines?symbol=${s}USDT&interval=1M&limit=72`)).json(),mo=new Date().getUTCMonth(),a=k.slice(0,-1).filter(x=>new Date(x[0]).getUTCMonth()===mo).map(x=>(x[4]/x[1]-1)*100);return a.length>=2?avg(a):null}
+async function quotes(L){const r=await get('https://stooq.com/q/l/?s='+L.map(x=>x[0]).join('+')+'&f=sd2t2ohlcv&h&e=csv'),rows=(await r.text()).trim().split('\n').slice(1).map(l=>l.split(','));
+ const o=L.map(x=>{const q=rows.find(a=>a[0].toLowerCase()===x[0]);if(!q)return null;const op=+q[3],c=+q[6];return isNaN(op)||isNaN(c)?null:{n:x[1],c:x[2],p:c,ch:(c/op-1)*100,sy:x[0]}}).filter(Boolean);
+ await pool(o,async x=>{const t=await (await get(`https://stooq.com/q/d/l/?s=${x.sy}&i=d`)).text(),c=t.trim().split('\n').slice(1).map(l=>+l.split(',')[4]).filter(v=>v>0).slice(-300);if(c.length<40)throw 0;x.g=an(c,null,null)});
+ o.forEach(x=>delete x.sy);return o}
+async function rss(u,src){const x=await (await get(u)).text(),o=[];for(const m of x.matchAll(/<item>([\s\S]*?)<\/item>/g)){const b=m[1],g=t=>(b.match(new RegExp('<'+t+'[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</'+t+'>'))||[])[1];let t=(g('title')||'').trim();const d=Date.parse(g('pubDate')),gn=src==='GN';if(!t||!g('link'))continue;if(gn)t=t.replace(/\s+-\s+[^-]+$/,'');o.push({t,u:g('link').trim(),s:gn?(g('source')||'Google News'):src,d:isNaN(d)?Date.now():d,x:gn?'':(g('description')||'').replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,' ').trim().slice(0,220)})}return o}
+const uniq=a=>{const s=new Set();return a.filter(x=>!s.has(x.t)&&s.add(x.t)).sort((a,b)=>b.d-a.d)};
+const GN=q=>'https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=de&gl=DE&ceid=DE:de';
+const FEEDS=[['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/'],['Cointelegraph','https://cointelegraph.com/rss'],['Decrypt','https://decrypt.co/feed'],['CryptoSlate','https://cryptoslate.com/feed/'],['Bitcoin Magazine','https://bitcoinmagazine.com/.rss/full/'],['GN','Krypto Nachrichten']];
+const TOP={bitcoin:'Bitcoin Kurs',ethereum:'Ethereum Kurs',solana:'Solana Kurs',xrp:'XRP Ripple Kurs',gold:'Goldpreis',silber:'Silberpreis',oel:'Ölpreis Brent',kupfer:'Kupferpreis',eurusd:'Euro Dollar Wechselkurs'};
+const PP=['Elon Musk Krypto','Donald Trump Bitcoin Krypto','Trump Familie Krypto','Michael Saylor Bitcoin','Vitalik Buterin','Justin Sun Tron','Arthur Hayes','Brian Armstrong Coinbase','Changpeng Zhao Binance','Jensen Huang Nvidia','Jerome Powell Fed Zinsen','Larry Fink BlackRock Bitcoin','Jamie Dimon Bitcoin','Cathie Wood Bitcoin','Paul Atkins SEC Krypto','Scott Bessent Krypto','Mark Zuckerberg Meta','Brad Garlinghouse Ripple','Anatoly Yakovenko Solana','Mike Novogratz','Christine Lagarde EZB'];
+const ok=(p,d)=>p.catch(e=>{console.log('Fehler',e.message);return d});
+const [q,st]=await Promise.all([ok(quotes(Q),[]),ok(quotes(S),[])]);
+const news=uniq((await Promise.all(FEEDS.map(f=>ok(f[0]==='GN'?rss(GN(f[1]),'GN'):rss(f[1],f[0]),[])))).flat()).slice(0,80);
+const top={};await Promise.all(Object.entries(TOP).map(async([k,v])=>{top[k]=uniq(await ok(rss(GN(v),'GN'),[])).slice(0,8)}));
+const ppl=uniq((await Promise.all(PP.map(v=>ok(rss(GN(v),'GN'),[]).then(a=>a.map(x=>({...x,p:v})))))).flat()).slice(0,60);
+const sg={};
+try{const fx=+(await (await get(BIN+'/ticker/price?symbol=EURUSDT')).json()).price;
+ let syms=['BTC','ETH','SOL','XRP','LINK','AVAX','BNB','ADA','DOGE','NEAR','DOT','TRX'];
+ try{syms=(await (await get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=100')).json()).map(x=>x.symbol.toUpperCase())}catch(e){console.log('CoinGecko Fehler')}
+ await pool([...new Set(syms)],async s=>{const k=await (await get(`${BIN}/klines?symbol=${s}USDT&interval=1d&limit=300`)).json(),c=k.map(x=>+x[4]);if(c.length<40)throw 0;sg[s]=an(c,fx,await seas(s).catch(()=>null))})}catch(e){console.log('Signal Fehler',e.message)}
+writeFileSync('data.json',JSON.stringify({t:new Date().toISOString(),q,st,news,top,ppl,sg}));
+console.log('ok',q.length,st.length,news.length,ppl.length,Object.keys(sg).length);
