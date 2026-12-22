@@ -27,6 +27,8 @@ const dec=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<[^>]+>/g,' ')
 const cut=s=>{if(s.length<=1200)return s;const i=s.lastIndexOf('. ',1200);return i>500?s.slice(0,i+1):s.slice(0,1200)+'…'};
 const rel=(raw,t)=>{const h=(raw||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>'),o=[];for(const m of h.matchAll(/<a [^>]*>([\s\S]*?)<\/a>(?:&nbsp;|&amp;nbsp;|\s)*(?:<font[^>]*>([\s\S]*?)<\/font>)?/g)){const a=dec(m[1]).replace(/\s+-\s+[^-]+$/,''),s=dec(m[2]||'');if(a&&a!==t&&!o.some(z=>z.startsWith(a)))o.push(s?a+' ('+s+')':a)}return o.slice(0,5)};
 async function rss(u,src){const x=await (await get(u)).text(),o=[];for(const m of x.matchAll(/<item>([\s\S]*?)<\/item>/g)){const b=m[1],g=t=>(b.match(new RegExp('<'+t+'[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</'+t+'>'))||[])[1];let t=dec(g('title')||'');const d=Date.parse(g('pubDate')),gn=src==='GN';if(!t||!g('link'))continue;if(gn)t=t.replace(/\s+-\s+[^-]+$/,'');const dx=dec(g('description')||''),cx=dec(g('content:encoded')||''),r=gn?rel(g('description'),t):[];o.push({t,u:g('link').trim(),s:gn?(g('source')||'Google News'):src,d:isNaN(d)?Date.now():d,x:gn?(r.length?'Weitere Berichte zum Thema: '+r.join('. ')+'.':''):cut(cx.length>dx.length?cx:dx)})}return o}
+const RKY={silber:'SI=F',wti:'CL=F',brent:'BZ=F',kupfer:'HG=F',gas:'NG=F'};
+async function yq(sym){let e;for(const h of ['query1','query2']){try{const r0=await fetch(`https://${h}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=1d`,{headers:{'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}});if(!r0.ok)throw new Error('HTTP '+r0.status);const j=await r0.json(),r=j.chart.result[0],c=r.indicators.quote[0].close.filter(v=>v!=null&&v>0);if(c.length<2)throw new Error('leer');return{p:r.meta.regularMarketPrice||c[c.length-1],ch:(c[c.length-1]/c[c.length-2]-1)*100}}catch(x){e=x}}console.log('Rohstoff Fehler',sym,e&&e.message);throw e}
 const uniq=a=>{const s=new Set();return a.filter(x=>!s.has(x.t)&&s.add(x.t)).sort((a,b)=>b.d-a.d)};
 const GN=q=>'https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=de&gl=DE&ceid=DE:de';
 const FEEDS=[['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/'],['Cointelegraph','https://cointelegraph.com/rss'],['Decrypt','https://decrypt.co/feed'],['CryptoSlate','https://cryptoslate.com/feed/'],['Bitcoin Magazine','https://bitcoinmagazine.com/.rss/full/'],['GN','Krypto Nachrichten']];
@@ -37,10 +39,11 @@ const [q,st]=await Promise.all([ok(quotes(Q),[]),ok(quotes(S),[])]);
 const news=uniq((await Promise.all(FEEDS.map(f=>ok(f[0]==='GN'?rss(GN(f[1]),'GN'):rss(f[1],f[0]),[])))).flat()).slice(0,80);
 const top={};await Promise.all(Object.entries(TOP).map(async([k,v])=>{top[k]=uniq(await ok(rss(GN(v),'GN'),[])).slice(0,8)}));
 const ppl=uniq((await Promise.all(PP.map(v=>ok(rss(GN(v),'GN'),[]).then(a=>a.map(x=>({...x,p:v})))))).flat()).slice(0,60);
+const rk={};await pool(Object.keys(RKY),async k=>{rk[k]=await yq(RKY[k])},3);
 const sg={};
 try{const fx=+(await (await get(BIN+'/ticker/price?symbol=EURUSDT')).json()).price;
  let syms=['BTC','ETH','SOL','XRP','LINK','AVAX','BNB','ADA','DOGE','NEAR','DOT','TRX'];
  try{syms=(await (await get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=100')).json()).map(x=>x.symbol.toUpperCase())}catch(e){console.log('CoinGecko Fehler')}
  await pool([...new Set(syms)],async s=>{const k=await (await get(`${BIN}/klines?symbol=${s}USDT&interval=1d&limit=300`)).json(),c=k.map(x=>+x[4]);if(c.length<40)throw 0;sg[s]=an(c,fx,await seas(s).catch(()=>null))})}catch(e){console.log('Signal Fehler',e.message)}
-writeFileSync('data.json',JSON.stringify({t:new Date().toISOString(),q,st,news,top,ppl,sg}));
-console.log('ok',q.length,st.length,news.length,ppl.length,Object.keys(sg).length);
+writeFileSync('data.json',JSON.stringify({t:new Date().toISOString(),q,st,news,top,ppl,sg,rk}));
+console.log('ok',q.length,st.length,news.length,ppl.length,Object.keys(sg).length,Object.keys(rk).length);
